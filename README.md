@@ -1,29 +1,35 @@
 # yupaket
 
-Bir projenin `package.json` (npm) ve `requirements.txt` (PyPI) bağımlılıklarını tarar; **yazım taklidi (typosquat)** paketleri ve **tehlikeli kurulum betiklerini** yakalar. GitHub Action olarak eklendiğinde şüpheli bir bağımlılık görülürse derlemeyi (CI) düşürür.
+Projendeki npm ve PyPI bağımlılıklarını tarar. Sahte paketleri (`expresss`, `loadsh` gibi yazım taklitleri) ve kurulumda kod indiren tehlikeli betikleri bulur. GitHub Action olarak da çalışır.
 
-İnternete çıkmaz, yalnızca yerel dosyalara bakar. Python 3.10+ standart kütüphanesi; bağımlılık yok.
+## Özellikler
 
-## Ne arar
+- `package.json` ve `requirements.txt` okur
+- Popüler paketlere çok benzeyen adları yakalar (`djanga` → `django`)
+- `postinstall` gibi betiklerde `curl`, `wget`, `| bash`, `base64` izlerini bulur
+- Tehlikeli bulguda çıkış kodu `1`, böylece CI'yi durdurur
+- İnternete çıkmaz
 
-- **Typosquat:** bağımlılık adı, gömülü popüler paket listesine çok benziyor ama tam o değilse (`expresss`→`express`, `loadsh`→`lodash`, `djanga`→`django`, `python3-dateutil`→`python-dateutil`). Düzenleme mesafesi 1, ya da harf yer değiştirmesi (mesafe 2, aynı uzunluk ve önek).
-- **Tehlikeli kurulum betiği:** npm `preinstall`/`install`/`postinstall`/`prepare` betiğinde `curl`, `wget`, `node -e`, `child_process`, `base64`, `| bash` gibi kurulumda kod indirip çalıştırma izleri.
-- **Geçersiz npm adı:** büyük harf veya boşluk içeren paket adları.
+## Kurulum
+
+Python 3.10 veya üstü gerekir. Harici paket kullanmaz.
+
+```bash
+git clone https://github.com/yusft/yupaket.git
+cd yupaket
+```
 
 ## Kullanım
 
 ```bash
-python -m yupaket                  # bulunduğun klasör
-python -m yupaket samples/zararli  # belirli proje
-python -m yupaket paket/package.json
+python -m yupaket /proje/klasoru
+python -m yupaket samples/zararli
 python -m yupaket . --json
 ```
 
-Yüksek riskli bir bulgu varsa çıkış kodu `1`, yoksa `0` (CI'de kullanışlı).
-
 ## GitHub Action
 
-`action.yml` bir composite action'dır. Örnek iş akışı `.github/workflows/ornek.yml` içinde. Başka bir depoda:
+Kendi deponun iş akışına ekle:
 
 ```yaml
 - uses: actions/checkout@v4
@@ -33,7 +39,7 @@ Yüksek riskli bir bulgu varsa çıkış kodu `1`, yoksa `0` (CI'de kullanışl�
   with: { path: "." }
 ```
 
-Şüpheli bağımlılık bulunursa adım hata verir ve PR/push kontrolü kırmızı olur.
+Şüpheli bir bağımlılık bulunursa adım hata verir.
 
 ## Test
 
@@ -41,24 +47,6 @@ Yüksek riskli bir bulgu varsa çıkış kodu `1`, yoksa `0` (CI'de kullanışl�
 pip install pytest
 python -m pytest
 ```
-
-## Yapı
-
-```
-yupaket/
-  manifests.py   package.json / requirements.txt -> bağımlılıklar + betikler
-  distance.py    Levenshtein mesafesi
-  popular.py     sık kullanılan paket adları (typosquat referansı)
-  scan.py        kontroller -> bulgular
-  cli.py         komut satırı, CI çıkış kodu
-action.yml       GitHub composite action
-samples/         bir temiz, bir riskli proje
-tests/           pytest
-```
-
-## Sınırlar
-
-Paket kayıtlarını (npm/PyPI) sorgulamaz; popüler liste gömülüdür ve kısadır, genişletilebilir. Bir paketin gerçekten zararlı olup olmadığını indirip incelemez; ad benzerliği ve manifest içeriğine bakar. Bulgular incelenmeli, körü körüne engellenmemelidir.
 
 ## Lisans
 
