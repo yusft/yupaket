@@ -1,0 +1,14 @@
+name: "yupaket"
+description: "npm/PyPI bağımlılıklarında yazım taklidi ve tehlikeli kurulum betiği taraması"
+inputs:
+  path:
+    description: "Taranacak proje klasörü veya manifest"
+    required: false
+    default: "."
+runs:
+  using: "composite"
+  steps:
+    - run: python -m yupaket "${{ inputs.path }}"
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}

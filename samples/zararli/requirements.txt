@@ -1,0 +1,3 @@
+djanga==1.0
+python3-dateutil
+requests

